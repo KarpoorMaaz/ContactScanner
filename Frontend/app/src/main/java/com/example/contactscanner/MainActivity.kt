@@ -1,13 +1,14 @@
 package com.example.contactscanner
 
-import android.app.Activity
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.content.Intent
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -25,11 +26,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var api: ApiService
     private lateinit var adapter: ExtractedAdapter
 
+    // Modern file picker (replaces deprecated startActivityForResult)
+    private val filePicker = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let { upload(it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // ✅ bind XML views explicitly
         recyclerExtracted = findViewById(R.id.recyclerExtracted)
         btnUpload = findViewById(R.id.btnUpload)
         btnViewSaved = findViewById(R.id.btnViewSaved)
@@ -53,16 +60,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pickFile() {
-        val intent = Intent(Intent.ACTION_GET_CONTENT)
-        intent.type = "*/*"
-        startActivityForResult(intent, 101)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 101 && resultCode == Activity.RESULT_OK) {
-            data?.data?.let { upload(it) }
-        }
+        filePicker.launch("*/*")
     }
 
     private fun upload(uri: Uri) {
@@ -79,10 +77,27 @@ class MainActivity : AppCompatActivity() {
                 call: Call<UploadResponse>,
                 response: Response<UploadResponse>
             ) {
-                adapter.update(response.body()?.contacts ?: emptyList())
+                val contacts = response.body()?.contacts
+                if (contacts != null) {
+                    // Convert single ExtractedContacts object into list of ExtractedContact rows
+                    // One row per email found
+                    val extracted = contacts.emails?.map { email ->
+                        ExtractedContact(
+                            name = contacts.name,
+                            designation = contacts.organization,
+                            email = email,
+                            phone = contacts.phones?.firstOrNull()
+                        )
+                    } ?: emptyList()
+                    adapter.update(extracted)
+                } else {
+                    Toast.makeText(this@MainActivity, "No contacts extracted", Toast.LENGTH_SHORT).show()
+                }
             }
 
-            override fun onFailure(call: Call<UploadResponse>, t: Throwable) {}
+            override fun onFailure(call: Call<UploadResponse>, t: Throwable) {
+                Toast.makeText(this@MainActivity, "Upload failed: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
         })
     }
 }

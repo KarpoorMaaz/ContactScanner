@@ -1,9 +1,21 @@
 package com.example.contactscanner
 
+// Matches backend /upload JSON response:
+// { "message": "...", "contacts": { "name": "...", "organization": "...", "emails": [...], "phones": [...] } }
 data class UploadResponse(
-    val contacts: List<ExtractedContact>
+    val message: String?,
+    val contacts: ExtractedContacts?
 )
 
+// Matches the backend contacts object structure
+data class ExtractedContacts(
+    val name: String?,
+    val organization: String?,
+    val emails: List<String>?,
+    val phones: List<String>?
+)
+
+// Used by ExtractedAdapter to display individual rows
 data class ExtractedContact(
     val name: String?,
     val designation: String?,
@@ -11,6 +23,7 @@ data class ExtractedContact(
     val phone: String?
 )
 
+// Used by SavedContactAdapter and API calls
 data class SavedContact(
     val id: Int = 0,
     val name: String?,

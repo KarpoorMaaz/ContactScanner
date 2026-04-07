@@ -5,11 +5,17 @@ from pdf2image import convert_from_path
 import os
 
 # ================================
-# CONFIGURATION (WINDOWS PATHS)
+# CONFIGURATION (uses env vars with fallback defaults)
 # ================================
 
-TESSERACT_PATH = r"C:\Users\maaz_karpoor\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"
-POPPLER_PATH = r"C:\Users\maaz_karpoor\poppler\poppler-25.12.0\Library\bin"
+TESSERACT_PATH = os.environ.get(
+    "TESSERACT_PATH",
+    r"C:\Users\maaz_karpoor\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"
+)
+POPPLER_PATH = os.environ.get(
+    "POPPLER_PATH",
+    r"C:\Users\maaz_karpoor\poppler\poppler-25.12.0\Library\bin"
+)
 
 pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
 

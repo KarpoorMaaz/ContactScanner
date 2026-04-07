@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import retrofit2.Call
 import retrofit2.Callback
@@ -47,9 +48,21 @@ class ExtractedAdapter(
                 override fun onResponse(
                     call: Call<Map<String, String>>,
                     response: Response<Map<String, String>>
-                ) {}
+                ) {
+                    Toast.makeText(
+                        holder.itemView.context,
+                        "Contact saved!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
 
-                override fun onFailure(call: Call<Map<String, String>>, t: Throwable) {}
+                override fun onFailure(call: Call<Map<String, String>>, t: Throwable) {
+                    Toast.makeText(
+                        holder.itemView.context,
+                        "Save failed: ${t.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             })
         }
     }

@@ -1,7 +1,4 @@
-data class SavedContact(
-    val id: Int,
-    val name: String?,
-    val organization: String?,
-    val email: String?,
-    val phone: String?
-)
+package com.example.contactscanner
+
+// This file is intentionally left with only the package declaration.
+// The SavedContact data class is defined in Models.kt to avoid duplication.

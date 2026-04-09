@@ -1,6 +1,8 @@
 package com.example.contactscanner
 
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -16,10 +18,13 @@ class ContactListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_contact_list)
 
-        // ✅ FIX 1: Explicitly find RecyclerView from XML
+        // Find views
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerSaved)
+        val txtEmpty = findViewById<TextView>(R.id.txtEmpty)
+
         recyclerView.layoutManager = LinearLayoutManager(this)
 
+        // Retrofit setup
         val retrofit = Retrofit.Builder()
             .baseUrl("http://10.0.2.2:5000/")
             .addConverterFactory(GsonConverterFactory.create())
@@ -27,7 +32,7 @@ class ContactListActivity : AppCompatActivity() {
 
         val api = retrofit.create(ApiService::class.java)
 
-        // ✅ FIX 2 & 3: Correct callback + correct model type
+        // Fetch saved contacts
         api.getContacts().enqueue(object : Callback<List<SavedContact>> {
 
             override fun onResponse(
@@ -35,11 +40,19 @@ class ContactListActivity : AppCompatActivity() {
                 response: Response<List<SavedContact>>
             ) {
                 if (response.isSuccessful && response.body() != null) {
-                    recyclerView.adapter =
-                        SavedContactAdapter(
-                            response.body()!!.toMutableList(),
-                            api
-                        )
+                    val savedList = response.body()!!.toMutableList()
+
+                    // Adapter with empty-state callback
+                    val adapter = SavedContactAdapter(savedList, api) { newSize ->
+                        txtEmpty.visibility = if (newSize == 0) View.VISIBLE else View.GONE
+                    }
+
+                    recyclerView.adapter = adapter
+
+                    // Initial empty-state update
+                    txtEmpty.visibility = if (savedList.isEmpty()) View.VISIBLE else View.GONE
+                } else {
+                    txtEmpty.visibility = View.VISIBLE
                 }
             }
 
@@ -47,7 +60,8 @@ class ContactListActivity : AppCompatActivity() {
                 call: Call<List<SavedContact>>,
                 t: Throwable
             ) {
-                // Optional: log or toast
+                // Show empty state on failure
+                txtEmpty.visibility = View.VISIBLE
             }
         })
     }

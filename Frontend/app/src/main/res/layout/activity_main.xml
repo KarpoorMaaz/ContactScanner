@@ -1,31 +1,153 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:padding="10dp"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <Button
-        android:id="@+id/btnUpload"
+    <!-- Main content (existing LinearLayout) -->
+    <LinearLayout
+        android:id="@+id/mainContent"
+        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Upload Image / PDF"
-        android:layout_marginBottom="8dp"/>
+        android:layout_height="match_parent"
+        android:background="@color/bg_main">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerExtracted"
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/accent_blue"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📇 Contact Scanner"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="@color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Upload a business card to extract contacts"
+                android:textSize="14sp"
+                android:textColor="#B3FFFFFF"
+                android:paddingTop="4dp" />
+
+        </LinearLayout>
+
+        <!-- Content area -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Upload button -->
+            <Button
+                android:id="@+id/btnUpload"
+                style="@style/BtnPrimary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📤  Upload Image / PDF"
+                android:layout_marginBottom="16dp"
+                android:drawableStart="@drawable/ic_upload"
+                android:drawablePadding="8dp" />
+
+            <!-- Section label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Extracted Contacts"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:paddingBottom="8dp" />
+
+            <!-- EMPTY STATE: shown when list is empty -->
+            <TextView
+                android:id="@+id/txtEmptyExtracted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No contacts extracted yet. Upload an image or PDF to begin."
+                android:textSize="14sp"
+                android:textColor="@color/text_secondary"
+                android:gravity="center"
+                android:padding="12dp"
+                android:visibility="gone" />
+
+            <!-- Extracted contacts list -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerExtracted"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false" />
+
+        </LinearLayout>
+
+        <!-- Bottom bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/card_bg"
+            android:elevation="8dp"
+            android:padding="12dp">
+
+            <Button
+                android:id="@+id/btnViewSaved"
+                style="@style/BtnOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📋  View Saved Contacts"
+                android:drawableStart="@drawable/ic_contacts"
+                android:drawablePadding="8dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Full-screen dimmed loading overlay that blocks interaction -->
+    <!-- semi-transparent black background -->
+    <FrameLayout
+        android:id="@+id/overlayLoading"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="4dp"/>
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true">
 
-    <Button
-        android:id="@+id/btnViewSaved"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="View Saved Contacts"
-        android:layout_marginTop="8dp"/>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/card_bg"
+            android:elevation="6dp"
+            android:padding="20dp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:layout_margin="24dp"
+            android:clipToPadding="false">
 
-</LinearLayout>
+            <ProgressBar
+                android:id="@+id/overlayProgress"
+                style="?android:attr/progressBarStyleLarge"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:indeterminate="true" />
+
+            <TextView
+                android:id="@+id/overlayMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Working..."
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

@@ -1,5 +1,6 @@
 package com.example.contactscanner
 
+import android.app.AlertDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +13,8 @@ import retrofit2.Response
 
 class SavedContactAdapter(
     private val contacts: MutableList<SavedContact>,
-    private val api: ApiService
+    private val api: ApiService,
+    private val onListChanged: ((Int) -> Unit)? = null
 ) : RecyclerView.Adapter<SavedContactAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -27,36 +29,42 @@ class SavedContactAdapter(
         return ViewHolder(view)
     }
 
-
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val contact = contacts[position]
 
         holder.txtInfo.text =
-            "Name: ${contact.name}\nEmail: ${contact.email}\nPhone: ${contact.phone}"
-
+            "Name: ${contact.name ?: "-"}\nEmail: ${contact.email ?: "-"}\nPhone: ${contact.phone ?: "-"}"
 
         holder.btnDelete.setOnClickListener {
-            val currentPos = holder.adapterPosition
+            // confirmation dialog
+            AlertDialog.Builder(holder.itemView.context)
+                .setTitle("Delete Contact")
+                .setMessage("Are you sure you want to delete this contact?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete") { _, _ ->
+                    val currentPos = holder.adapterPosition
+                    if (currentPos != RecyclerView.NO_POSITION) {
+                        val currentContact = contacts[currentPos]
+                        holder.btnDelete.isEnabled = false
+                        api.deleteContact(currentContact.id)
+                            .enqueue(object : Callback<Map<String, String>> {
+                                override fun onResponse(call: Call<Map<String, String>>, response: Response<Map<String, String>>) {
+                                    contacts.removeAt(currentPos)
+                                    notifyItemRemoved(currentPos)
+                                    onListChanged?.invoke(contacts.size)
 
-            if (currentPos != RecyclerView.NO_POSITION) {
-                val currentContact = contacts[currentPos]
+                                    // unmark saved state by key
+                                    val key = ContactKeyUtil.keyFor(currentContact.name, currentContact.email, currentContact.phone)
+                                    SavedStateStore.unmarkSaved(holder.itemView.context, key)
+                                }
 
-                api.deleteContact(currentContact.id)
-                    .enqueue(object : Callback<Map<String, String>> {
-                        override fun onResponse(
-                            call: Call<Map<String, String>>,
-                            response: Response<Map<String, String>>
-                        ) {
-                            contacts.removeAt(currentPos)
-                            notifyItemRemoved(currentPos)
-                        }
-
-                        override fun onFailure(
-                            call: Call<Map<String, String>>,
-                            t: Throwable
-                        ) { }
-                    })
-            }
+                                override fun onFailure(call: Call<Map<String, String>>, t: Throwable) {
+                                    // restore button on failure
+                                    holder.btnDelete.isEnabled = true
+                                }
+                            })
+                    }
+                }.show()
         }
     }
 

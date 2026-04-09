@@ -4,7 +4,7 @@ package com.example.contactscanner
 // { "message": "...", "contacts": { "name": "...", "organization": "...", "emails": [...], "phones": [...] } }
 data class UploadResponse(
     val message: String?,
-    val contacts: ExtractedContacts?
+    val contacts: List<ExtractedContact>?
 )
 
 // Matches the backend contacts object structure
@@ -20,7 +20,8 @@ data class ExtractedContact(
     val name: String?,
     val designation: String?,
     val email: String?,
-    val phone: String?
+    val phone: String?,
+    var saved: Boolean = false   // <- persist UI saved state across scrolls
 )
 
 // Used by SavedContactAdapter and API calls

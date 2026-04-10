@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     tools:context=".ContactListActivity">
 
+    <!-- App bar -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,26 +15,49 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize" />
+            android:layout_height="?attr/actionBarSize"
+            android:title="Saved Contacts" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <include layout="@layout/content_contact_list" />
+    <!-- Content container that respects the AppBar scrolling behavior -->
+    <FrameLayout
+        android:id="@+id/content_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <!-- Recycler view showing saved contacts -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerSaved"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="16dp"
+            android:clipToPadding="false" />
+
+        <!-- Empty state message, centered on top of the list (hidden by default) -->
+        <TextView
+            android:id="@+id/txtEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:visibility="gone"
+            android:text="No saved contacts yet.\nUpload a business card to get started!"
+            android:textColor="@android:color/darker_gray"
+            android:textSize="15sp"
+            android:padding="24dp" />
+
+    </FrameLayout>
+
+    <!-- Floating action button (optional) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/fab_margin"
-        android:layout_marginBottom="16dp"
-        app:srcCompat="@android:drawable/ic_dialog_email" />
-
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerSaved"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
-
+        android:contentDescription="Add"
+        app:srcCompat="@android:drawable/ic_input_add"
+        app:layout_anchor="@id/content_container"
+        app:layout_anchorGravity="bottom|end"
+        android:layout_margin="16dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

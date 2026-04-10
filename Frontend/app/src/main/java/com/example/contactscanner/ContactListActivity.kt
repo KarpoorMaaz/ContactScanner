@@ -14,13 +14,16 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 class ContactListActivity : AppCompatActivity() {
 
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var txtEmpty: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_contact_list)
 
-        // Find views
-        val recyclerView = findViewById<RecyclerView>(R.id.recyclerSaved)
-        val txtEmpty = findViewById<TextView>(R.id.txtEmpty)
+        // Initialize views
+        recyclerView = findViewById(R.id.recyclerSaved)
+        txtEmpty = findViewById(R.id.txtEmpty)
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
